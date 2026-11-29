@@ -160,39 +160,37 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  Future<void> _confirmDeleteCake(Map<String, dynamic> cake) async {
-    final cakeId = cake['id'] as int?;
-    final cakeName = cake['name'] as String? ?? 'produk ini';
-
-    final shouldDelete = await showDialog<bool>(
+  /// Dialog konfirmasi dua tombol. Hanya bagian yang benar-benar identik yang
+  /// dibagi: latar putih, tombol Batal abu (48x44), tombol konfirmasi merah
+  /// (84x44). Radius kartu, gaya teks, dan label dikirim per pemanggil agar
+  /// tampilan tiap dialog tidak berubah.
+  Future<bool?> _showConfirmDialog({
+    required String title,
+    required String message,
+    required String confirmLabel,
+    required double shapeRadius,
+    required TextStyle titleStyle,
+    required TextStyle messageStyle,
+    TextStyle? actionTextStyle,
+    RoundedRectangleBorder? confirmShape,
+  }) {
+    return showDialog<bool>(
       context: context,
       builder: (dialogCtx) {
         return AlertDialog(
           backgroundColor: const Color(0xFFFFFFFF),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(shapeRadius),
           ),
-          title: Text(
-            'Hapus Produk?',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF2B2118),
-            ),
-          ),
-          content: Text(
-            'Apakah Anda yakin ingin menghapus "$cakeName" dari daftar menu toko?',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              color: const Color(0xFF6E5D4F),
-            ),
-          ),
+          title: Text(title, style: titleStyle),
+          content: Text(message, style: messageStyle),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogCtx, false),
               style: TextButton.styleFrom(
                 minimumSize: const Size(48, 44),
                 foregroundColor: const Color(0xFF6E5D4F),
+                textStyle: actionTextStyle,
               ),
               child: const Text('Batal'),
             ),
@@ -202,15 +200,39 @@ class _HomePageState extends State<HomePage> {
                 minimumSize: const Size(84, 44),
                 backgroundColor: const Color(0xFF991B1B),
                 foregroundColor: const Color(0xFFFFFFFF),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                shape: confirmShape,
+                textStyle: actionTextStyle,
               ),
-              child: const Text('Hapus'),
+              child: Text(confirmLabel),
             ),
           ],
         );
       },
+    );
+  }
+
+  Future<void> _confirmDeleteCake(Map<String, dynamic> cake) async {
+    final cakeId = cake['id'] as int?;
+    final cakeName = cake['name'] as String? ?? 'produk ini';
+
+    final shouldDelete = await _showConfirmDialog(
+      title: 'Hapus Produk?',
+      message:
+          'Apakah Anda yakin ingin menghapus "$cakeName" dari daftar menu toko?',
+      confirmLabel: 'Hapus',
+      shapeRadius: 18,
+      titleStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: const Color(0xFF2B2118),
+      ),
+      messageStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 14,
+        color: const Color(0xFF6E5D4F),
+      ),
+      confirmShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
     );
 
     if (shouldDelete != true || !mounted || cakeId == null) return;
@@ -254,60 +276,26 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _confirmLogout() async {
-    final shouldLogout = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: const Color(0xFFFFFFFF),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Text(
-            'Keluar dari akun?',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 20,
-              height: 28 / 20,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF2B2118),
-            ),
-          ),
-          content: Text(
-            'Anda akan kembali ke katalog.',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              height: 22 / 14,
-              color: const Color(0xFF6E5D4F),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 44),
-                foregroundColor: const Color(0xFF6E5D4F),
-                textStyle: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(84, 44),
-                backgroundColor: const Color(0xFF991B1B),
-                foregroundColor: const Color(0xFFFFFFFF),
-                textStyle: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              child: const Text('Keluar'),
-            ),
-          ],
-        );
-      },
+    final shouldLogout = await _showConfirmDialog(
+      title: 'Keluar dari akun?',
+      message: 'Anda akan kembali ke katalog.',
+      confirmLabel: 'Keluar',
+      shapeRadius: 16,
+      titleStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 20,
+        height: 28 / 20,
+        fontWeight: FontWeight.w700,
+        color: const Color(0xFF2B2118),
+      ),
+      messageStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 14,
+        height: 22 / 14,
+        color: const Color(0xFF6E5D4F),
+      ),
+      actionTextStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
     );
 
     if (shouldLogout != true || !mounted) return;

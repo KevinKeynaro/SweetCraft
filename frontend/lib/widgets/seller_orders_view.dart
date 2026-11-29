@@ -674,24 +674,39 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
     );
   }
 
+  /// Tombol aksi utama (filled) dengan gaya seragam untuk sheet detail pesanan.
+  Widget _actionButton({
+    required String label,
+    required Color background,
+    required double height,
+    required VoidCallback? onPressed,
+  }) {
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        minimumSize: Size.fromHeight(height),
+        backgroundColor: background,
+        foregroundColor: const Color(0xFFFFFFFF),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        textStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 14.5,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      child: Text(label),
+    );
+  }
+
   List<Widget> _buildActionButtons() {
     if (_status == 'pending' && _isCustom) {
       return [
-        FilledButton(
+        _actionButton(
+          label: 'Kirim Harga ke Pembeli',
+          background: const Color(0xFF8C4A27),
+          height: 50,
           onPressed: _saving ? null : _saveCustomPrice,
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF8C4A27),
-            foregroundColor: const Color(0xFFFFFFFF),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: GoogleFonts.plusJakartaSans(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          child: const Text('Kirim Harga ke Pembeli'),
         ),
         const SizedBox(height: 10),
         OutlinedButton(
@@ -717,26 +732,16 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
 
     if (_status == 'pending') {
       return [
-        FilledButton(
+        _actionButton(
+          label: 'Terima & Proses',
+          background: const Color(0xFF8C4A27),
+          height: 50,
           onPressed: _saving
               ? null
               : () => _transitionStatus(
                   'processing',
                   'Pesanan mulai diproses',
                 ),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF8C4A27),
-            foregroundColor: const Color(0xFFFFFFFF),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: GoogleFonts.plusJakartaSans(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          child: const Text('Terima & Proses'),
         ),
         const SizedBox(height: 10),
         OutlinedButton(
@@ -762,72 +767,42 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
 
     if (_status == 'approved') {
       return [
-        FilledButton(
+        _actionButton(
+          label: 'Mulai Proses',
+          background: const Color(0xFF8C4A27),
+          height: 50,
           onPressed: _saving
               ? null
               : () => _transitionStatus(
                   'processing',
                   'Pesanan mulai diproses',
                 ),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF8C4A27),
-            foregroundColor: const Color(0xFFFFFFFF),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: GoogleFonts.plusJakartaSans(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          child: const Text('Mulai Proses'),
         ),
       ];
     }
 
     if (_status == 'processing') {
       return [
-        FilledButton(
+        _actionButton(
+          label: 'Tandai Siap Diambil',
+          background: const Color(0xFF166534),
+          height: 50,
           onPressed: _saving
               ? null
               : () => _transitionStatus('ready', 'Pesanan siap diambil'),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF166534),
-            foregroundColor: const Color(0xFFFFFFFF),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: GoogleFonts.plusJakartaSans(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          child: const Text('Tandai Siap Diambil'),
         ),
       ];
     }
 
     if (_status == 'ready') {
       return [
-        FilledButton(
+        _actionButton(
+          label: 'Selesaikan Pesanan',
+          background: const Color(0xFF166534),
+          height: 50,
           onPressed: _saving
               ? null
               : () => _transitionStatus('completed', 'Pesanan selesai'),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF166534),
-            foregroundColor: const Color(0xFFFFFFFF),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: GoogleFonts.plusJakartaSans(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          child: const Text('Selesaikan Pesanan'),
         ),
       ];
     }
