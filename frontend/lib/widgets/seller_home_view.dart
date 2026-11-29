@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'product_card.dart';
+import 'dashboard_states.dart';
 import 'seller_dashboard_widgets.dart';
 
 /// Halaman Beranda Pemilik Toko (Tab 0):
@@ -132,7 +133,7 @@ class SellerHomeView extends StatelessWidget {
 
   Widget _buildContent(BuildContext context) {
     if (loading && cakes.isEmpty) {
-      return const DashboardSkeleton(itemCount: 4);
+      return const DashboardLoadingState();
     }
 
     if (error != null && cakes.isEmpty) {

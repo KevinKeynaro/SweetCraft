@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'product_card.dart';
+import 'dashboard_states.dart';
 import 'seller_dashboard_widgets.dart';
 
 /// Halaman Daftar Produk & Manajemen Stok Pemilik Toko (Tab 1).
@@ -258,7 +259,7 @@ class _SellerMenuViewState extends State<SellerMenuView> {
     List<Map<String, dynamic>> filtered,
   ) {
     if (widget.loading && widget.cakes.isEmpty) {
-      return const DashboardSkeleton(itemCount: 4);
+      return const DashboardLoadingState();
     }
 
     if (widget.error != null && widget.cakes.isEmpty) {
