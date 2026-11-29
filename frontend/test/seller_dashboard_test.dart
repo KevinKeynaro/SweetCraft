@@ -79,7 +79,6 @@ void main() {
               lastDelta = delta;
             },
             onSetManualStock: (cake, newStock) async {},
-            onOpenProfileDialog: () {},
           ),
         ),
       );

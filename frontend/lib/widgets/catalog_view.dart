@@ -16,12 +16,10 @@ class CatalogView extends StatefulWidget {
   const CatalogView({
     super.key,
     this.headerAction,
-    this.userName,
     this.onOrderCreated,
   });
 
   final Widget? headerAction;
-  final String? userName;
   final VoidCallback? onOrderCreated;
 
   @override
@@ -38,11 +36,11 @@ class _CatalogViewState extends State<CatalogView> {
   final _searchController = TextEditingController();
 
   static const _fallbackCategories = [
-    (name: 'Cake', icon: 'assets/images/cupcake-icon.png'),
-    (name: 'Cup Cake', icon: 'assets/images/cupcake-icon.png'),
-    (name: 'Cookies', icon: 'assets/images/cupcake.png'),
-    (name: 'Donuts', icon: 'assets/images/sour-dough.png'),
-    (name: 'Bread', icon: 'assets/images/artisan-bread-icon.png'),
+    (name: 'Cake'),
+    (name: 'Cup Cake'),
+    (name: 'Cookies'),
+    (name: 'Donuts'),
+    (name: 'Bread'),
   ];
 
   @override
@@ -103,18 +101,18 @@ class _CatalogViewState extends State<CatalogView> {
     }
   }
 
-  String _iconForCategory(String name) {
-    final lower = name.toLowerCase();
-    if (lower.contains('bread') || lower.contains('roti')) {
-      return 'assets/images/artisan-bread-icon.png';
-    }
-    if (lower.contains('pastry') || lower.contains('croissant')) {
-      return 'assets/images/croissant.png';
-    }
-    if (lower.contains('donut') || lower.contains('sourdough')) {
-      return 'assets/images/sour-dough.png';
-    }
-    return 'assets/images/cupcake-icon.png';
+  /// Alias lama yang masih mungkin tersimpan di database.
+  /// Kunci: kata kunci yang dicari, nilai: alias lain yang dianggap sama.
+  static const Map<String, List<String>> _categoryAliases = {
+    'cake': ['tart'],
+    'cup cake': ['cupcake'],
+    'bread': ['breads', 'roti'],
+    'breads': ['bread', 'roti'],
+  };
+
+  bool _matchesCategory(String cakeCategory, String selectedCategory) {
+    final aliases = _categoryAliases[selectedCategory] ?? const <String>[];
+    return [selectedCategory, ...aliases].any(cakeCategory.contains);
   }
 
   List<Map<String, dynamic>> _filteredCakes() {
@@ -131,17 +129,7 @@ class _CatalogViewState extends State<CatalogView> {
       }
 
       if (selectedCat != null && selectedCat.isNotEmpty) {
-        if (selectedCat == 'cake') {
-          if (!cat.contains('cake') && !cat.contains('tart')) return false;
-        } else if (selectedCat == 'cup cake') {
-          if (!cat.contains('cupcake') && !cat.contains('cup cake')) {
-            return false;
-          }
-        } else if (selectedCat == 'bread' || selectedCat == 'breads') {
-          if (!cat.contains('bread') && !cat.contains('roti')) return false;
-        } else if (!cat.contains(selectedCat)) {
-          return false;
-        }
+        return _matchesCategory(cat, selectedCat);
       }
 
       return true;
@@ -235,9 +223,9 @@ class _CatalogViewState extends State<CatalogView> {
                         ? Image.network(
                             imageUrl,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const _CakeFallbackBox(),
+                            errorBuilder: (_, _, _) => const CakePlaceholder(iconSize: 48),
                           )
-                        : const _CakeFallbackBox(),
+                        : const CakePlaceholder(iconSize: 48),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -406,10 +394,7 @@ class _CatalogViewState extends State<CatalogView> {
         (_categories.isNotEmpty
                 ? _categories.map((c) {
                     final name = displayCategoryName(c['name'] as String?);
-                    return (
-                      name: name.isEmpty ? 'Kue' : name,
-                      icon: _iconForCategory(name),
-                    );
+                    return (name: name.isEmpty ? 'Kue' : name);
                   }).toList()
                 : _fallbackCategories)
             .take(5)
@@ -645,20 +630,6 @@ class _CatalogViewState extends State<CatalogView> {
   }
 }
 
-class _CakeFallbackBox extends StatelessWidget {
-  const _CakeFallbackBox();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFFFAF7F2),
-      child: const Center(
-        child: Icon(Icons.cake_outlined, size: 48, color: Color(0xFF9C8370)),
-      ),
-    );
-  }
-}
-
 /// Header Container cokelat tua dengan Location dan Search bar full-width
 class _HeaderSection extends StatelessWidget {
   const _HeaderSection({
@@ -843,27 +814,28 @@ class _SectionHeader extends StatelessWidget {
             color: const Color(0xFF2B2118),
           ),
         ),
-        InkWell(
-          onTap: onSeeAll,
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: Text(
-              actionLabel,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF8C4A27),
+        if (onSeeAll != null)
+          InkWell(
+            onTap: onSeeAll,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Text(
+                actionLabel,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF8C4A27),
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
 }
 
-/// Promotion Banner warm saddle dengan badge "Limited time.", "Get Special Offer", "Up to 50%", "Shop Now", gambar Tarts, & dots
+/// Promotion Banner warm saddle dengan badge "Limited time.", "Get Special Offer", "Up to 50%", "Shop Now", gambar Tarts
 class _SpecialOfferBanner extends StatelessWidget {
   const _SpecialOfferBanner({this.onShopNow});
 
@@ -871,163 +843,124 @@ class _SpecialOfferBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF9E582D), Color(0xFF7E3D18)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x2E9E582D),
-                blurRadius: 16,
-                offset: Offset(0, 6),
-              ),
-            ],
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF9E582D), Color(0xFF7E3D18)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x2E9E582D),
+            blurRadius: 16,
+            offset: Offset(0, 6),
           ),
-          padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Kolom Konten Teks
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Badge "Limited time."
-                    Container(
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Kolom Konten Teks
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Badge "Limited time."
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0x2EFFFFFF),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    'Limited time.',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFFFAF7F2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+
+                // Judul Utama "Get Special Offer"
+                Text(
+                  'Get Special Offer',
+                  maxLines: 2,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 18,
+                    height: 22 / 18,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFFFFFFFF),
+                  ),
+                ),
+                const SizedBox(height: 2),
+
+                // Subteks "Up to 50%"
+                Text(
+                  'Up to 50%',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFFE6DDD0),
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Tombol CTA "Shop Now" (arah ke Pre-Order Custom Cake)
+                Material(
+                  color: const Color(0xFFFAF7F2),
+                  borderRadius: BorderRadius.circular(20),
+                  child: InkWell(
+                    onTap: onShopNow,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0x2EFFFFFF),
-                        borderRadius: BorderRadius.circular(8),
+                        horizontal: 14,
+                        vertical: 7,
                       ),
                       child: Text(
-                        'Limited time.',
+                        'Shop Now',
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFFFAF7F2),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF7E3D18),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 6),
-
-                    // Judul Utama "Get Special Offer"
-                    Text(
-                      'Get Special Offer',
-                      maxLines: 2,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 18,
-                        height: 22 / 18,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFFFFFFFF),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-
-                    // Subteks "Up to 50%"
-                    Text(
-                      'Up to 50%',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFFE6DDD0),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Tombol CTA "Shop Now" (arah ke Pre-Order Custom Cake)
-                    Material(
-                      color: const Color(0xFFFAF7F2),
-                      borderRadius: BorderRadius.circular(20),
-                      child: InkWell(
-                        onTap: onShopNow,
-                        borderRadius: BorderRadius.circular(20),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 7,
-                          ),
-                          child: Text(
-                            'Shop Now',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF7E3D18),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-
-              const SizedBox(width: 8),
-
-              // Gambar Produk Sisi Kanan (Tarts.png) yang diperbesar
-              Image.asset(
-                'assets/images/Tarts.png',
-                width: 155,
-                height: 98,
-                fit: BoxFit.contain,
-                excludeFromSemantics: true,
-                errorBuilder: (context, error, stackTrace) => Image.asset(
-                  'assets/images/croissant.png',
-                  width: 155,
-                  height: 98,
-                  fit: BoxFit.contain,
-                  excludeFromSemantics: true,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
 
-        const SizedBox(height: 10),
+          const SizedBox(width: 8),
 
-        // Indikator Titik (Pagination Dots) di Bawah Banner
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 16,
-              height: 6,
-              decoration: BoxDecoration(
-                color: const Color(0xFF9E582D),
-                borderRadius: BorderRadius.circular(3),
-              ),
+          // Gambar Produk Sisi Kanan (Tarts.png) yang diperbesar
+          Image.asset(
+            'assets/images/Tarts.png',
+            width: 155,
+            height: 98,
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
+            errorBuilder: (context, error, stackTrace) => Image.asset(
+              'assets/images/croissant.png',
+              width: 155,
+              height: 98,
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
             ),
-            const SizedBox(width: 5),
-            Container(
-              width: 6,
-              height: 6,
-              decoration: const BoxDecoration(
-                color: Color(0xFFD9D0C5),
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 5),
-            Container(
-              width: 6,
-              height: 6,
-              decoration: const BoxDecoration(
-                color: Color(0xFFD9D0C5),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1042,7 +975,7 @@ class _CategoriesHorizontalList extends StatelessWidget {
     required this.onSelectCategory,
   });
 
-  final List<({String name, String icon})> categories;
+  final List<({String name})> categories;
   final double horizontalPadding;
   final String? selectedCategory;
   final ValueChanged<String> onSelectCategory;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/api.dart';
+import 'dashboard_states.dart';
 import 'order_shared_widgets.dart';
 import 'product_card.dart';
 
@@ -196,43 +197,15 @@ class _BuyerOrdersViewState extends State<BuyerOrdersView> {
 
   Widget _buildBody() {
     if (_loading && _orders.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(color: Color(0xFF8C4A27)),
-      );
+      return const DashboardLoadingState();
     }
 
     if (_error != null && _orders.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(24),
         children: [
           const SizedBox(height: 40),
-          const Icon(
-            Icons.cloud_off_rounded,
-            size: 48,
-            color: Color(0xFF991B1B),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _error!,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              color: const Color(0xFF6E5D4F),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Center(
-            child: FilledButton.icon(
-              onPressed: _loadOrders,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Coba Lagi'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(140, 46),
-                backgroundColor: const Color(0xFF8C4A27),
-              ),
-            ),
-          ),
+          DashboardErrorState(message: _error!, onRetry: _loadOrders),
         ],
       );
     }
@@ -240,48 +213,17 @@ class _BuyerOrdersViewState extends State<BuyerOrdersView> {
     if (_orders.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(28),
         children: [
           const SizedBox(height: 40),
-          const Icon(
-            Icons.shopping_bag_outlined,
-            size: 56,
-            color: Color(0xFF9C8370),
+          DashboardEmptyState(
+            icon: Icons.shopping_bag_outlined,
+            title: 'Belum ada pesanan',
+            message:
+                'Pilih kue dari katalog atau ajukan pesanan custom cake Anda.',
+            actionLabel: 'Jelajahi Katalog',
+            actionIcon: Icons.storefront_outlined,
+            onAction: widget.onBrowseCatalog,
           ),
-          const SizedBox(height: 12),
-          Text(
-            'Belum ada pesanan',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF2B2118),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Pilih kue dari katalog atau ajukan pesanan custom cake Anda.',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              color: const Color(0xFF6E5D4F),
-            ),
-          ),
-          const SizedBox(height: 18),
-          if (widget.onBrowseCatalog != null)
-            Center(
-              child: FilledButton(
-                onPressed: widget.onBrowseCatalog,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(180, 48),
-                  backgroundColor: const Color(0xFF8C4A27),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text('Jelajahi Katalog'),
-              ),
-            ),
         ],
       );
     }
@@ -350,18 +292,6 @@ class _BuyerOrderSheetState extends State<_BuyerOrderSheet> {
   }
 
   bool get _canDecide => _isCustom && _status == 'pending' && _hasPrice;
-
-  void _showSnack(String message, {bool isError = false}) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError
-            ? const Color(0xFF991B1B)
-            : const Color(0xFF166534),
-      ),
-    );
-  }
 
   Future<bool> _confirm({
     required String title,
@@ -468,12 +398,14 @@ class _BuyerOrderSheetState extends State<_BuyerOrderSheet> {
       final merged = {..._order, ...?updated, 'status': status};
       setState(() => _order = merged);
       widget.onUpdated(merged);
-      _showSnack(success);
+      showAppSnack(context, success);
       Navigator.pop(context);
     } on ApiException catch (e) {
-      _showSnack(e.message, isError: true);
+      if (!mounted) return;
+      showAppSnack(context, e.message, isError: true);
     } catch (_) {
-      _showSnack('Gagal memproses pesanan. Coba lagi.', isError: true);
+      if (!mounted) return;
+      showAppSnack(context, 'Gagal memproses pesanan. Coba lagi.', isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

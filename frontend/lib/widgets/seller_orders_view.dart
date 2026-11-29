@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/api.dart';
 import 'order_shared_widgets.dart';
 import 'product_card.dart';
+import 'dashboard_states.dart';
 import 'seller_dashboard_widgets.dart';
 
 /// Halaman Manajemen Pesanan & Kurasi Custom Pre-Order untuk Penjual (Tab 3).
@@ -34,12 +35,10 @@ class SellerOrdersView extends StatefulWidget {
 }
 
 class _SellerOrdersViewState extends State<SellerOrdersView> {
-  final _searchController = TextEditingController();
   List<Map<String, dynamic>> _orders = [];
   bool _loading = true;
   String? _error;
   String _selectedStatus = 'all';
-  String _query = '';
 
   @override
   void initState() {
@@ -52,12 +51,6 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
     } else {
       _loadOrders();
     }
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 
   Future<void> _loadOrders() async {
@@ -101,23 +94,9 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
   }
 
   List<Map<String, dynamic>> _filteredOrders() {
-    final q = _query.trim().toLowerCase();
     return _orders.where((order) {
       final status = order['status'] as String? ?? 'pending';
-      if (_selectedStatus != 'all' && status != _selectedStatus) {
-        return false;
-      }
-      if (q.isEmpty) return true;
-      final buyer = (order['buyer_name'] as String? ?? '').toLowerCase();
-      final cake = (order['cake_name'] as String? ?? '').toLowerCase();
-      final desc = (order['custom_description'] as String? ?? '').toLowerCase();
-      final note = (order['decoration_note'] as String? ?? '').toLowerCase();
-      final idStr = '${order['id'] ?? ''}';
-      return buyer.contains(q) ||
-          cake.contains(q) ||
-          desc.contains(q) ||
-          note.contains(q) ||
-          idStr.contains(q);
+      return _selectedStatus == 'all' || status == _selectedStatus;
     }).toList();
   }
 
@@ -231,9 +210,14 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
                 ),
               ],
             ),
+            // Kotak pencarian sengaja non-fungsional: tampil sebagai input field
+            // tetapi tidak memfilter daftar. Penyaring hanya chip status.
+            // readOnly + canRequestFocus:false => tidak bisa diketik, tanpa keyboard.
+            // Source: https://api.flutter.dev/flutter/material/TextField/readOnly.html
+            // Source: https://api.flutter.dev/flutter/material/TextField/canRequestFocus.html
             child: TextField(
-              controller: _searchController,
-              onChanged: (val) => setState(() => _query = val),
+              readOnly: true,
+              canRequestFocus: false,
               cursorColor: const Color(0xFF8C4A27),
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 14,
@@ -254,24 +238,6 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
                   minWidth: 44,
                   minHeight: 48,
                 ),
-                suffixIcon: _query.isNotEmpty
-                    ? IconButton(
-                        tooltip: 'Hapus pencarian',
-                        constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
-                        ),
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: Color(0xFF6E5D4F),
-                          size: 20,
-                        ),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
-                      )
-                    : null,
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -313,7 +279,7 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
 
   Widget _buildListBody(List<Map<String, dynamic>> filtered) {
     if (_loading && _orders.isEmpty) {
-      return const DashboardSkeleton(itemCount: 4);
+      return const DashboardLoadingState();
     }
 
     if (_error != null && _orders.isEmpty) {
@@ -327,7 +293,7 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
     }
 
     if (filtered.isEmpty) {
-      final hasFilter = _selectedStatus != 'all' || _query.trim().isNotEmpty;
+      final hasFilter = _selectedStatus != 'all';
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
@@ -338,16 +304,12 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
                 : Icons.receipt_long_outlined,
             title: hasFilter ? 'Pesanan Tidak Ditemukan' : 'Belum Ada Pesanan',
             message: hasFilter
-                ? 'Coba ubah filter status atau kata kunci pencarian.'
+                ? 'Coba ubah filter status pesanan.'
                 : 'Pesanan siap saji dan custom pre-order dari pembeli akan tampil di sini.',
             actionLabel: hasFilter ? 'Reset Filter' : null,
             onAction: hasFilter
                 ? () {
-                    _searchController.clear();
-                    setState(() {
-                      _selectedStatus = 'all';
-                      _query = '';
-                    });
+                    setState(() => _selectedStatus = 'all');
                     if (widget.initialOrders == null) {
                       _loadOrders();
                     }
@@ -435,18 +397,6 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
     return parsed;
   }
 
-  void _showSnack(String message, {bool isError = false}) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError
-            ? const Color(0xFF991B1B)
-            : const Color(0xFF166534),
-      ),
-    );
-  }
-
   Future<void> _saveCustomPrice() async {
     final id = _orderId;
     if (id == null) return;
@@ -460,11 +410,13 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
       final merged = {..._order, ...priced, 'agreed_price': price};
       setState(() => _order = merged);
       widget.onOrderUpdated(merged);
-      _showSnack('Harga final dikirim, menunggu keputusan pembeli');
+      showAppSnack(context, 'Harga final dikirim, menunggu keputusan pembeli');
     } on ApiException catch (e) {
-      _showSnack(e.message, isError: true);
+      if (!mounted) return;
+      showAppSnack(context, e.message, isError: true);
     } catch (_) {
-      _showSnack('Gagal menyimpan harga final.', isError: true);
+      if (!mounted) return;
+      showAppSnack(context, 'Gagal menyimpan harga final.', isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -530,12 +482,14 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
       final merged = {..._order, ...updated, 'status': nextStatus};
       if (!mounted) return;
       widget.onOrderUpdated(merged);
-      _showSnack(successMsg);
+      showAppSnack(context, successMsg);
       Navigator.pop(context);
     } on ApiException catch (e) {
-      _showSnack(e.message, isError: true);
+      if (!mounted) return;
+      showAppSnack(context, e.message, isError: true);
     } catch (_) {
-      _showSnack('Gagal memperbarui status pesanan.', isError: true);
+      if (!mounted) return;
+      showAppSnack(context, 'Gagal memperbarui status pesanan.', isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -712,24 +666,39 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
     );
   }
 
+  /// Tombol aksi utama (filled) dengan gaya seragam untuk sheet detail pesanan.
+  Widget _actionButton({
+    required String label,
+    required Color background,
+    required double height,
+    required VoidCallback? onPressed,
+  }) {
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        minimumSize: Size.fromHeight(height),
+        backgroundColor: background,
+        foregroundColor: const Color(0xFFFFFFFF),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        textStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 14.5,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      child: Text(label),
+    );
+  }
+
   List<Widget> _buildActionButtons() {
     if (_status == 'pending' && _isCustom) {
       return [
-        FilledButton(
+        _actionButton(
+          label: 'Kirim Harga ke Pembeli',
+          background: const Color(0xFF8C4A27),
+          height: 50,
           onPressed: _saving ? null : _saveCustomPrice,
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF8C4A27),
-            foregroundColor: const Color(0xFFFFFFFF),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: GoogleFonts.plusJakartaSans(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          child: const Text('Kirim Harga ke Pembeli'),
         ),
         const SizedBox(height: 10),
         OutlinedButton(
@@ -755,26 +724,16 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
 
     if (_status == 'pending') {
       return [
-        FilledButton(
+        _actionButton(
+          label: 'Terima & Proses',
+          background: const Color(0xFF8C4A27),
+          height: 50,
           onPressed: _saving
               ? null
               : () => _transitionStatus(
                   'processing',
                   'Pesanan mulai diproses',
                 ),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF8C4A27),
-            foregroundColor: const Color(0xFFFFFFFF),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: GoogleFonts.plusJakartaSans(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          child: const Text('Terima & Proses'),
         ),
         const SizedBox(height: 10),
         OutlinedButton(
@@ -800,72 +759,42 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
 
     if (_status == 'approved') {
       return [
-        FilledButton(
+        _actionButton(
+          label: 'Mulai Proses',
+          background: const Color(0xFF8C4A27),
+          height: 50,
           onPressed: _saving
               ? null
               : () => _transitionStatus(
                   'processing',
                   'Pesanan mulai diproses',
                 ),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF8C4A27),
-            foregroundColor: const Color(0xFFFFFFFF),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: GoogleFonts.plusJakartaSans(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          child: const Text('Mulai Proses'),
         ),
       ];
     }
 
     if (_status == 'processing') {
       return [
-        FilledButton(
+        _actionButton(
+          label: 'Tandai Siap Diambil',
+          background: const Color(0xFF166534),
+          height: 50,
           onPressed: _saving
               ? null
               : () => _transitionStatus('ready', 'Pesanan siap diambil'),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF166534),
-            foregroundColor: const Color(0xFFFFFFFF),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: GoogleFonts.plusJakartaSans(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          child: const Text('Tandai Siap Diambil'),
         ),
       ];
     }
 
     if (_status == 'ready') {
       return [
-        FilledButton(
+        _actionButton(
+          label: 'Selesaikan Pesanan',
+          background: const Color(0xFF166534),
+          height: 50,
           onPressed: _saving
               ? null
               : () => _transitionStatus('completed', 'Pesanan selesai'),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            backgroundColor: const Color(0xFF166534),
-            foregroundColor: const Color(0xFFFFFFFF),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: GoogleFonts.plusJakartaSans(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          child: const Text('Selesaikan Pesanan'),
         ),
       ];
     }

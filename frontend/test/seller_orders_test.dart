@@ -67,13 +67,15 @@ void main() {
       expect(find.text('Strawberry Fruit Tart'), findsOneWidget);
       expect(find.text('Custom Cake Pre-Order'), findsNothing);
 
-      // Reset ke Semua dan cari nama pembeli "Ani"
+      // Kembali ke Semua; kotak pencarian tetap tampil namun non-fungsional
       await tester.tap(find.text('Semua'));
       await tester.pump();
-      await tester.enterText(find.byType(TextField), 'Ani');
-      await tester.pump();
-      expect(find.text('1 Order'), findsOneWidget);
-      expect(find.text('Matcha Almond Biscotti'), findsOneWidget);
+      expect(find.text('3 Order'), findsOneWidget);
+
+      final searchField = tester.widget<TextField>(find.byType(TextField));
+      expect(searchField.readOnly, isTrue);
+      expect(searchField.canRequestFocus, isFalse);
+      expect(find.text('Cari pembeli, kue, atau catatan...'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

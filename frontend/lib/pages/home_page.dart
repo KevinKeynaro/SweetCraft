@@ -3,9 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../services/api.dart';
 import '../widgets/app_bottom_nav.dart';
-import '../widgets/app_button.dart';
 import '../widgets/buyer_orders_view.dart';
+import '../widgets/buyer_search_view.dart';
 import '../widgets/catalog_view.dart';
+import '../widgets/profile_view.dart';
 import '../widgets/seller_home_view.dart';
 import '../widgets/seller_menu_view.dart';
 import '../widgets/seller_orders_view.dart';
@@ -159,39 +160,37 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  Future<void> _confirmDeleteCake(Map<String, dynamic> cake) async {
-    final cakeId = cake['id'] as int?;
-    final cakeName = cake['name'] as String? ?? 'produk ini';
-
-    final shouldDelete = await showDialog<bool>(
+  /// Dialog konfirmasi dua tombol. Hanya bagian yang benar-benar identik yang
+  /// dibagi: latar putih, tombol Batal abu (48x44), tombol konfirmasi merah
+  /// (84x44). Radius kartu, gaya teks, dan label dikirim per pemanggil agar
+  /// tampilan tiap dialog tidak berubah.
+  Future<bool?> _showConfirmDialog({
+    required String title,
+    required String message,
+    required String confirmLabel,
+    required double shapeRadius,
+    required TextStyle titleStyle,
+    required TextStyle messageStyle,
+    TextStyle? actionTextStyle,
+    RoundedRectangleBorder? confirmShape,
+  }) {
+    return showDialog<bool>(
       context: context,
       builder: (dialogCtx) {
         return AlertDialog(
           backgroundColor: const Color(0xFFFFFFFF),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(shapeRadius),
           ),
-          title: Text(
-            'Hapus Produk?',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF2B2118),
-            ),
-          ),
-          content: Text(
-            'Apakah Anda yakin ingin menghapus "$cakeName" dari daftar menu toko?',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              color: const Color(0xFF6E5D4F),
-            ),
-          ),
+          title: Text(title, style: titleStyle),
+          content: Text(message, style: messageStyle),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogCtx, false),
               style: TextButton.styleFrom(
                 minimumSize: const Size(48, 44),
                 foregroundColor: const Color(0xFF6E5D4F),
+                textStyle: actionTextStyle,
               ),
               child: const Text('Batal'),
             ),
@@ -201,15 +200,39 @@ class _HomePageState extends State<HomePage> {
                 minimumSize: const Size(84, 44),
                 backgroundColor: const Color(0xFF991B1B),
                 foregroundColor: const Color(0xFFFFFFFF),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                shape: confirmShape,
+                textStyle: actionTextStyle,
               ),
-              child: const Text('Hapus'),
+              child: Text(confirmLabel),
             ),
           ],
         );
       },
+    );
+  }
+
+  Future<void> _confirmDeleteCake(Map<String, dynamic> cake) async {
+    final cakeId = cake['id'] as int?;
+    final cakeName = cake['name'] as String? ?? 'produk ini';
+
+    final shouldDelete = await _showConfirmDialog(
+      title: 'Hapus Produk?',
+      message:
+          'Apakah Anda yakin ingin menghapus "$cakeName" dari daftar menu toko?',
+      confirmLabel: 'Hapus',
+      shapeRadius: 18,
+      titleStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: const Color(0xFF2B2118),
+      ),
+      messageStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 14,
+        color: const Color(0xFF6E5D4F),
+      ),
+      confirmShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
     );
 
     if (shouldDelete != true || !mounted || cakeId == null) return;
@@ -253,60 +276,26 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _confirmLogout() async {
-    final shouldLogout = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: const Color(0xFFFFFFFF),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Text(
-            'Keluar dari akun?',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 20,
-              height: 28 / 20,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF2B2118),
-            ),
-          ),
-          content: Text(
-            'Anda akan kembali ke katalog.',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              height: 22 / 14,
-              color: const Color(0xFF6E5D4F),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 44),
-                foregroundColor: const Color(0xFF6E5D4F),
-                textStyle: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(84, 44),
-                backgroundColor: const Color(0xFF991B1B),
-                foregroundColor: const Color(0xFFFFFFFF),
-                textStyle: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              child: const Text('Keluar'),
-            ),
-          ],
-        );
-      },
+    final shouldLogout = await _showConfirmDialog(
+      title: 'Keluar dari akun?',
+      message: 'Anda akan kembali ke katalog.',
+      confirmLabel: 'Keluar',
+      shapeRadius: 16,
+      titleStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 20,
+        height: 28 / 20,
+        fontWeight: FontWeight.w700,
+        color: const Color(0xFF2B2118),
+      ),
+      messageStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 14,
+        height: 22 / 14,
+        color: const Color(0xFF6E5D4F),
+      ),
+      actionTextStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
     );
 
     if (shouldLogout != true || !mounted) return;
@@ -366,7 +355,7 @@ class _HomePageState extends State<HomePage> {
               },
             ),
             const SellerOrdersView(),
-            _ProfileTab(
+            ProfileView(
               name: widget.name,
               role: widget.role,
               onLogout: _confirmLogout,
@@ -374,7 +363,6 @@ class _HomePageState extends State<HomePage> {
           ]
         : <Widget>[
             CatalogView(
-              userName: widget.name,
               onOrderCreated: () {
                 setState(() {
                   _buyerOrdersRefreshSignal++;
@@ -382,11 +370,7 @@ class _HomePageState extends State<HomePage> {
                 });
               },
             ),
-            const _PlaceholderTab(
-              icon: Icons.search_rounded,
-              title: 'Search',
-              description: 'Cari kue favorit Anda.',
-            ),
+            const BuyerSearchView(),
             CreateOrderPage(
               embedded: true,
               onOrderCreated: () {
@@ -400,7 +384,7 @@ class _HomePageState extends State<HomePage> {
               refreshSignal: _buyerOrdersRefreshSignal,
               onBrowseCatalog: () => setState(() => _index = 0),
             ),
-            _ProfileTab(
+            ProfileView(
               name: widget.name,
               role: widget.role,
               onLogout: _confirmLogout,
@@ -426,155 +410,3 @@ const List<NavBarItem> _sellerNavItems = [
   (icon: Icons.receipt_long_outlined, label: 'Pesanan'),
   (icon: Icons.person_outline_rounded, label: 'Profil'),
 ];
-
-class _PlaceholderTab extends StatelessWidget {
-  const _PlaceholderTab({
-    required this.icon,
-    required this.title,
-    required this.description,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 48, color: const Color(0xFF8C4A27)),
-                const SizedBox(height: 12),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 20,
-                    height: 28 / 20,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF2B2118),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  description,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    height: 22 / 14,
-                    color: const Color(0xFF6E5D4F),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProfileTab extends StatelessWidget {
-  const _ProfileTab({
-    required this.name,
-    required this.role,
-    required this.onLogout,
-  });
-
-  final String name;
-  final String role;
-  final Future<void> Function() onLogout;
-
-  String get _roleLabel => role == 'penjual' ? 'Penjual' : 'Pembeli';
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Profil',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 24,
-                    height: 32 / 24,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF2B2118),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Halo, $name',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 16,
-                    height: 24 / 16,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF2B2118),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Masuk sebagai $_roleLabel.',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    height: 22 / 14,
-                    color: const Color(0xFF6E5D4F),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFFFFF),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE6DDD0)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.verified_user_outlined,
-                        color: Color(0xFF8C4A27),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Sesi Anda aktif.',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            color: const Color(0xFF2B2118),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                AppButton(
-                  label: 'Keluar',
-                  outlined: true,
-                  onPressed: () {
-                    onLogout();
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
