@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/api.dart';
+import '../widgets/app_text_field.dart';
 import '../widgets/image_picker_field.dart';
 import '../widgets/product_card.dart';
 
@@ -640,38 +641,8 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
     );
   }
 
-  InputDecoration _inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: GoogleFonts.plusJakartaSans(
-        fontSize: 13,
-        color: const Color(0xFFA79A8C),
-      ),
-      filled: true,
-      fillColor: const Color(0xFFFFFFFF),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE6DDD0)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE6DDD0)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF8C4A27), width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF991B1B)),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF991B1B), width: 1.5),
-      ),
-    );
-  }
+  InputDecoration _inputDecoration(String hint) =>
+      formInputDecoration(hint);
 }
 
 class _CakeSummaryCard extends StatelessWidget {

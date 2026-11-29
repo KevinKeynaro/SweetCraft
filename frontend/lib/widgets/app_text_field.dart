@@ -152,3 +152,30 @@ class _AppTextFieldState extends State<AppTextField> {
     );
   }
 }
+
+/// Dekorasi input standar untuk form CRUD produk dan form pesanan.
+/// Dipakai bersama agar border, padding, dan warna fokus tetap konsisten.
+InputDecoration formInputDecoration(String hint) {
+  OutlineInputBorder border(Color color, [double width = 1]) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: color, width: width),
+    );
+  }
+
+  return InputDecoration(
+    hintText: hint,
+    hintStyle: GoogleFonts.plusJakartaSans(
+      fontSize: 13,
+      color: const Color(0xFFA79A8C),
+    ),
+    filled: true,
+    fillColor: const Color(0xFFFFFFFF),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    border: border(const Color(0xFFE6DDD0)),
+    enabledBorder: border(const Color(0xFFE6DDD0)),
+    focusedBorder: border(const Color(0xFF8C4A27), 1.5),
+    errorBorder: border(const Color(0xFF991B1B)),
+    focusedErrorBorder: border(const Color(0xFF991B1B), 1.5),
+  );
+}
