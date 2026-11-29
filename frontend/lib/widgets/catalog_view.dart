@@ -223,9 +223,9 @@ class _CatalogViewState extends State<CatalogView> {
                         ? Image.network(
                             imageUrl,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const _CakeFallbackBox(),
+                            errorBuilder: (_, _, _) => const CakePlaceholder(iconSize: 48),
                           )
-                        : const _CakeFallbackBox(),
+                        : const CakePlaceholder(iconSize: 48),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -626,20 +626,6 @@ class _CatalogViewState extends State<CatalogView> {
         final cake = filtered[index];
         return ProductCard(cake: cake, onTap: () => _showCakeDetail(cake));
       },
-    );
-  }
-}
-
-class _CakeFallbackBox extends StatelessWidget {
-  const _CakeFallbackBox();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFFFAF7F2),
-      child: const Center(
-        child: Icon(Icons.cake_outlined, size: 48, color: Color(0xFF9C8370)),
-      ),
     );
   }
 }

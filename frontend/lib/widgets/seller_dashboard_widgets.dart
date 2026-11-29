@@ -260,10 +260,10 @@ class BakeryThumbnail extends StatelessWidget {
       content = Image.network(
         imageUrl!,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _fallbackWidget(),
+        errorBuilder: (_, _, _) => const CakePlaceholder(iconSize: 28),
       );
     } else {
-      content = _fallbackWidget();
+      content = const CakePlaceholder(iconSize: 28);
     }
 
     return Container(
@@ -276,19 +276,6 @@ class BakeryThumbnail extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: content,
-    );
-  }
-
-  Widget _fallbackWidget() {
-    return const ColoredBox(
-      color: Color(0xFFFAF7F2),
-      child: Center(
-        child: Icon(
-          Icons.cake_outlined,
-          color: Color(0xFF9C8370),
-          size: 28,
-        ),
-      ),
     );
   }
 }

@@ -154,7 +154,7 @@ class _CakeImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (imageUrl == null || imageUrl!.isEmpty) {
-      return const _ImagePlaceholder();
+      return const CakePlaceholder(iconSize: 36);
     }
 
     return Image.network(
@@ -177,21 +177,32 @@ class _CakeImage extends StatelessWidget {
         );
       },
       errorBuilder: (context, error, stackTrace) {
-        return const _ImagePlaceholder();
+        return const CakePlaceholder(iconSize: 36);
       },
     );
   }
 }
 
-class _ImagePlaceholder extends StatelessWidget {
-  const _ImagePlaceholder();
+/// Kotak placeholder kue dengan latar krem dan ikon kue bergaris.
+///
+/// Dipakai bersama oleh kartu produk, katalog pembeli, dan thumbnail
+/// dashboard penjual. Ukuran ikon berbeda per pemakaian sehingga
+/// dijadikan parameter.
+class CakePlaceholder extends StatelessWidget {
+  const CakePlaceholder({super.key, required this.iconSize});
+
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       color: const Color(0xFFFAF7F2),
-      child: const Center(
-        child: Icon(Icons.cake_outlined, size: 36, color: Color(0xFF9C8370)),
+      child: Center(
+        child: Icon(
+          Icons.cake_outlined,
+          size: iconSize,
+          color: const Color(0xFF9C8370),
+        ),
       ),
     );
   }
