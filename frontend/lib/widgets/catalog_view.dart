@@ -117,6 +117,20 @@ class _CatalogViewState extends State<CatalogView> {
     return 'assets/images/cupcake-icon.png';
   }
 
+  /// Alias lama yang masih mungkin tersimpan di database.
+  /// Kunci: kata kunci yang dicari, nilai: alias lain yang dianggap sama.
+  static const Map<String, List<String>> _categoryAliases = {
+    'cake': ['tart'],
+    'cup cake': ['cupcake'],
+    'bread': ['breads', 'roti'],
+    'breads': ['bread', 'roti'],
+  };
+
+  bool _matchesCategory(String cakeCategory, String selectedCategory) {
+    final aliases = _categoryAliases[selectedCategory] ?? const <String>[];
+    return [selectedCategory, ...aliases].any(cakeCategory.contains);
+  }
+
   List<Map<String, dynamic>> _filteredCakes() {
     final q = _searchQuery.trim().toLowerCase();
     final selectedCat = _selectedCategory?.toLowerCase();
@@ -131,17 +145,7 @@ class _CatalogViewState extends State<CatalogView> {
       }
 
       if (selectedCat != null && selectedCat.isNotEmpty) {
-        if (selectedCat == 'cake') {
-          if (!cat.contains('cake') && !cat.contains('tart')) return false;
-        } else if (selectedCat == 'cup cake') {
-          if (!cat.contains('cupcake') && !cat.contains('cup cake')) {
-            return false;
-          }
-        } else if (selectedCat == 'bread' || selectedCat == 'breads') {
-          if (!cat.contains('bread') && !cat.contains('roti')) return false;
-        } else if (!cat.contains(selectedCat)) {
-          return false;
-        }
+        return _matchesCategory(cat, selectedCat);
       }
 
       return true;
