@@ -240,64 +240,48 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
 
       _handleSubmitSuccess(lastOrder, createdCount);
     } on ApiException catch (e) {
-      if (!mounted) return;
-      if (createdCount > 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '$createdCount dari $_quantity pesanan dibuat, sisanya gagal: ${e.message}',
-            ),
-            backgroundColor: const Color(0xFFB45309),
-          ),
-        );
-        if (widget.embedded) {
-          _resetForm();
-          widget.onOrderCreated?.call();
-        } else {
-          Navigator.pop(
-            context,
-            <String, dynamic>{'created': true, 'count': createdCount},
-          );
-        }
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.message),
-          backgroundColor: const Color(0xFF991B1B),
-        ),
-      );
+      _handlePartialFailure(createdCount, e.message);
     } catch (_) {
-      if (!mounted) return;
-      if (createdCount > 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '$createdCount dari $_quantity pesanan dibuat, sisanya gagal terkirim.',
-            ),
-            backgroundColor: const Color(0xFFB45309),
-          ),
-        );
-        if (widget.embedded) {
-          _resetForm();
-          widget.onOrderCreated?.call();
-        } else {
-          Navigator.pop(
-            context,
-            <String, dynamic>{'created': true, 'count': createdCount},
-          );
-        }
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Gagal mengirim pesanan. Periksa koneksi Anda.'),
-          backgroundColor: Color(0xFF991B1B),
-        ),
+      _handlePartialFailure(
+        createdCount,
+        'Gagal mengirim pesanan. Periksa koneksi Anda.',
       );
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
+  }
+
+  /// Berhenti di error pertama; pesanan yang sudah tersimpan tetap dilaporkan.
+  void _handlePartialFailure(int createdCount, String message) {
+    if (!mounted) return;
+
+    if (createdCount > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '$createdCount dari $_quantity pesanan dibuat, sisanya gagal: $message',
+          ),
+          backgroundColor: const Color(0xFFB45309),
+        ),
+      );
+      if (widget.embedded) {
+        _resetForm();
+        widget.onOrderCreated?.call();
+      } else {
+        Navigator.pop(
+          context,
+          <String, dynamic>{'created': true, 'count': createdCount},
+        );
+      }
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: const Color(0xFF991B1B),
+      ),
+    );
   }
 
   @override
