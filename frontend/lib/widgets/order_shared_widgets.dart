@@ -15,6 +15,26 @@ const List<({String key, String label})> orderStatusFilters = [
   (key: 'rejected', label: 'Ditolak'),
 ];
 
+/// Menampilkan snackbar notifikasi pesanan dengan warna semantik seragam
+/// antara sheet pembeli dan sheet penjual.
+///
+/// Pemanggil bertanggung jawab memastikan widget masih terpasang
+/// (`if (!mounted) return;`) sebelum memanggil fungsi ini.
+void showAppSnack(
+  BuildContext context,
+  String message, {
+  bool isError = false,
+}) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(message),
+      backgroundColor: isError
+          ? const Color(0xFF991B1B)
+          : const Color(0xFF166534),
+    ),
+  );
+}
+
 /// Badge status pesanan dengan warna semantik seragam antara pembeli dan penjual.
 class OrderStatusBadge extends StatelessWidget {
   const OrderStatusBadge({super.key, required this.status});

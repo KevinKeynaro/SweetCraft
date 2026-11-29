@@ -293,18 +293,6 @@ class _BuyerOrderSheetState extends State<_BuyerOrderSheet> {
 
   bool get _canDecide => _isCustom && _status == 'pending' && _hasPrice;
 
-  void _showSnack(String message, {bool isError = false}) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError
-            ? const Color(0xFF991B1B)
-            : const Color(0xFF166534),
-      ),
-    );
-  }
-
   Future<bool> _confirm({
     required String title,
     required String body,
@@ -410,12 +398,14 @@ class _BuyerOrderSheetState extends State<_BuyerOrderSheet> {
       final merged = {..._order, ...?updated, 'status': status};
       setState(() => _order = merged);
       widget.onUpdated(merged);
-      _showSnack(success);
+      showAppSnack(context, success);
       Navigator.pop(context);
     } on ApiException catch (e) {
-      _showSnack(e.message, isError: true);
+      if (!mounted) return;
+      showAppSnack(context, e.message, isError: true);
     } catch (_) {
-      _showSnack('Gagal memproses pesanan. Coba lagi.', isError: true);
+      if (!mounted) return;
+      showAppSnack(context, 'Gagal memproses pesanan. Coba lagi.', isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

@@ -397,18 +397,6 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
     return parsed;
   }
 
-  void _showSnack(String message, {bool isError = false}) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError
-            ? const Color(0xFF991B1B)
-            : const Color(0xFF166534),
-      ),
-    );
-  }
-
   Future<void> _saveCustomPrice() async {
     final id = _orderId;
     if (id == null) return;
@@ -422,11 +410,13 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
       final merged = {..._order, ...priced, 'agreed_price': price};
       setState(() => _order = merged);
       widget.onOrderUpdated(merged);
-      _showSnack('Harga final dikirim, menunggu keputusan pembeli');
+      showAppSnack(context, 'Harga final dikirim, menunggu keputusan pembeli');
     } on ApiException catch (e) {
-      _showSnack(e.message, isError: true);
+      if (!mounted) return;
+      showAppSnack(context, e.message, isError: true);
     } catch (_) {
-      _showSnack('Gagal menyimpan harga final.', isError: true);
+      if (!mounted) return;
+      showAppSnack(context, 'Gagal menyimpan harga final.', isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -492,12 +482,14 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
       final merged = {..._order, ...updated, 'status': nextStatus};
       if (!mounted) return;
       widget.onOrderUpdated(merged);
-      _showSnack(successMsg);
+      showAppSnack(context, successMsg);
       Navigator.pop(context);
     } on ApiException catch (e) {
-      _showSnack(e.message, isError: true);
+      if (!mounted) return;
+      showAppSnack(context, e.message, isError: true);
     } catch (_) {
-      _showSnack('Gagal memperbarui status pesanan.', isError: true);
+      if (!mounted) return;
+      showAppSnack(context, 'Gagal memperbarui status pesanan.', isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
