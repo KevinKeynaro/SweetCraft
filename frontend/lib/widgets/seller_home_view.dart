@@ -20,7 +20,6 @@ class SellerHomeView extends StatelessWidget {
     required this.onOpenAddTab,
     required this.onAdjustStock,
     required this.onSetManualStock,
-    this.onOpenProfileDialog,
   });
 
   final String ownerName;
@@ -35,7 +34,6 @@ class SellerHomeView extends StatelessWidget {
   onAdjustStock;
   final Future<void> Function(Map<String, dynamic> cake, int newStock)
   onSetManualStock;
-  final VoidCallback? onOpenProfileDialog;
 
   @override
   Widget build(BuildContext context) {
@@ -47,28 +45,6 @@ class SellerHomeView extends StatelessWidget {
         SellerCurvedHeader(
           subtitle: 'Halo, ${firstName.isEmpty ? 'Pemilik' : firstName}',
           title: 'Dashboard Toko',
-          trailing: onOpenProfileDialog == null
-              ? null
-              : Material(
-                  color: const Color(0x2EFFFFFF),
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    onTap: onOpenProfileDialog,
-                    borderRadius: BorderRadius.circular(14),
-                    child: const Tooltip(
-                      message: 'Profil & Keluar',
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Icon(
-                          Icons.person_outline_rounded,
-                          color: Color(0xFFFDFBF7),
-                          size: 24,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
           bottomChild: Container(
             height: 48,
             decoration: BoxDecoration(

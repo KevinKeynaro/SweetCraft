@@ -16,12 +16,10 @@ class CatalogView extends StatefulWidget {
   const CatalogView({
     super.key,
     this.headerAction,
-    this.userName,
     this.onOrderCreated,
   });
 
   final Widget? headerAction;
-  final String? userName;
   final VoidCallback? onOrderCreated;
 
   @override
@@ -38,11 +36,11 @@ class _CatalogViewState extends State<CatalogView> {
   final _searchController = TextEditingController();
 
   static const _fallbackCategories = [
-    (name: 'Cake', icon: 'assets/images/cupcake-icon.png'),
-    (name: 'Cup Cake', icon: 'assets/images/cupcake-icon.png'),
-    (name: 'Cookies', icon: 'assets/images/cupcake.png'),
-    (name: 'Donuts', icon: 'assets/images/sour-dough.png'),
-    (name: 'Bread', icon: 'assets/images/artisan-bread-icon.png'),
+    (name: 'Cake'),
+    (name: 'Cup Cake'),
+    (name: 'Cookies'),
+    (name: 'Donuts'),
+    (name: 'Bread'),
   ];
 
   @override
@@ -101,20 +99,6 @@ class _CatalogViewState extends State<CatalogView> {
         _error = 'Gagal memuat menu kue. Periksa koneksi lalu coba lagi.';
       });
     }
-  }
-
-  String _iconForCategory(String name) {
-    final lower = name.toLowerCase();
-    if (lower.contains('bread') || lower.contains('roti')) {
-      return 'assets/images/artisan-bread-icon.png';
-    }
-    if (lower.contains('pastry') || lower.contains('croissant')) {
-      return 'assets/images/croissant.png';
-    }
-    if (lower.contains('donut') || lower.contains('sourdough')) {
-      return 'assets/images/sour-dough.png';
-    }
-    return 'assets/images/cupcake-icon.png';
   }
 
   /// Alias lama yang masih mungkin tersimpan di database.
@@ -410,10 +394,7 @@ class _CatalogViewState extends State<CatalogView> {
         (_categories.isNotEmpty
                 ? _categories.map((c) {
                     final name = displayCategoryName(c['name'] as String?);
-                    return (
-                      name: name.isEmpty ? 'Kue' : name,
-                      icon: _iconForCategory(name),
-                    );
+                    return (name: name.isEmpty ? 'Kue' : name);
                   }).toList()
                 : _fallbackCategories)
             .take(5)
@@ -847,21 +828,22 @@ class _SectionHeader extends StatelessWidget {
             color: const Color(0xFF2B2118),
           ),
         ),
-        InkWell(
-          onTap: onSeeAll,
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: Text(
-              actionLabel,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF8C4A27),
+        if (onSeeAll != null)
+          InkWell(
+            onTap: onSeeAll,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Text(
+                actionLabel,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF8C4A27),
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -1046,7 +1028,7 @@ class _CategoriesHorizontalList extends StatelessWidget {
     required this.onSelectCategory,
   });
 
-  final List<({String name, String icon})> categories;
+  final List<({String name})> categories;
   final double horizontalPadding;
   final String? selectedCategory;
   final ValueChanged<String> onSelectCategory;
