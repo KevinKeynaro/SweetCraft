@@ -835,7 +835,7 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-/// Promotion Banner warm saddle dengan badge "Limited time.", "Get Special Offer", "Up to 50%", "Shop Now", gambar Tarts, & dots
+/// Promotion Banner warm saddle dengan badge "Limited time.", "Get Special Offer", "Up to 50%", "Shop Now", gambar Tarts
 class _SpecialOfferBanner extends StatelessWidget {
   const _SpecialOfferBanner({this.onShopNow});
 
@@ -843,163 +843,124 @@ class _SpecialOfferBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF9E582D), Color(0xFF7E3D18)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x2E9E582D),
-                blurRadius: 16,
-                offset: Offset(0, 6),
-              ),
-            ],
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF9E582D), Color(0xFF7E3D18)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x2E9E582D),
+            blurRadius: 16,
+            offset: Offset(0, 6),
           ),
-          padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Kolom Konten Teks
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Badge "Limited time."
-                    Container(
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Kolom Konten Teks
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Badge "Limited time."
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0x2EFFFFFF),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    'Limited time.',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFFFAF7F2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+
+                // Judul Utama "Get Special Offer"
+                Text(
+                  'Get Special Offer',
+                  maxLines: 2,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 18,
+                    height: 22 / 18,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFFFFFFFF),
+                  ),
+                ),
+                const SizedBox(height: 2),
+
+                // Subteks "Up to 50%"
+                Text(
+                  'Up to 50%',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFFE6DDD0),
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Tombol CTA "Shop Now" (arah ke Pre-Order Custom Cake)
+                Material(
+                  color: const Color(0xFFFAF7F2),
+                  borderRadius: BorderRadius.circular(20),
+                  child: InkWell(
+                    onTap: onShopNow,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0x2EFFFFFF),
-                        borderRadius: BorderRadius.circular(8),
+                        horizontal: 14,
+                        vertical: 7,
                       ),
                       child: Text(
-                        'Limited time.',
+                        'Shop Now',
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFFFAF7F2),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF7E3D18),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 6),
-
-                    // Judul Utama "Get Special Offer"
-                    Text(
-                      'Get Special Offer',
-                      maxLines: 2,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 18,
-                        height: 22 / 18,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFFFFFFFF),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-
-                    // Subteks "Up to 50%"
-                    Text(
-                      'Up to 50%',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFFE6DDD0),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Tombol CTA "Shop Now" (arah ke Pre-Order Custom Cake)
-                    Material(
-                      color: const Color(0xFFFAF7F2),
-                      borderRadius: BorderRadius.circular(20),
-                      child: InkWell(
-                        onTap: onShopNow,
-                        borderRadius: BorderRadius.circular(20),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 7,
-                          ),
-                          child: Text(
-                            'Shop Now',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF7E3D18),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-
-              const SizedBox(width: 8),
-
-              // Gambar Produk Sisi Kanan (Tarts.png) yang diperbesar
-              Image.asset(
-                'assets/images/Tarts.png',
-                width: 155,
-                height: 98,
-                fit: BoxFit.contain,
-                excludeFromSemantics: true,
-                errorBuilder: (context, error, stackTrace) => Image.asset(
-                  'assets/images/croissant.png',
-                  width: 155,
-                  height: 98,
-                  fit: BoxFit.contain,
-                  excludeFromSemantics: true,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
 
-        const SizedBox(height: 10),
+          const SizedBox(width: 8),
 
-        // Indikator Titik (Pagination Dots) di Bawah Banner
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 16,
-              height: 6,
-              decoration: BoxDecoration(
-                color: const Color(0xFF9E582D),
-                borderRadius: BorderRadius.circular(3),
-              ),
+          // Gambar Produk Sisi Kanan (Tarts.png) yang diperbesar
+          Image.asset(
+            'assets/images/Tarts.png',
+            width: 155,
+            height: 98,
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
+            errorBuilder: (context, error, stackTrace) => Image.asset(
+              'assets/images/croissant.png',
+              width: 155,
+              height: 98,
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
             ),
-            const SizedBox(width: 5),
-            Container(
-              width: 6,
-              height: 6,
-              decoration: const BoxDecoration(
-                color: Color(0xFFD9D0C5),
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 5),
-            Container(
-              width: 6,
-              height: 6,
-              decoration: const BoxDecoration(
-                color: Color(0xFFD9D0C5),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }
