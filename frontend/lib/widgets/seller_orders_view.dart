@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/api.dart';
 import 'order_shared_widgets.dart';
 import 'product_card.dart';
+import 'dashboard_states.dart';
 import 'seller_dashboard_widgets.dart';
 
 /// Halaman Manajemen Pesanan & Kurasi Custom Pre-Order untuk Penjual (Tab 3).
@@ -34,12 +35,10 @@ class SellerOrdersView extends StatefulWidget {
 }
 
 class _SellerOrdersViewState extends State<SellerOrdersView> {
-  final _searchController = TextEditingController();
   List<Map<String, dynamic>> _orders = [];
   bool _loading = true;
   String? _error;
   String _selectedStatus = 'all';
-  String _query = '';
 
   @override
   void initState() {
@@ -52,12 +51,6 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
     } else {
       _loadOrders();
     }
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 
   Future<void> _loadOrders() async {
@@ -101,23 +94,9 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
   }
 
   List<Map<String, dynamic>> _filteredOrders() {
-    final q = _query.trim().toLowerCase();
     return _orders.where((order) {
       final status = order['status'] as String? ?? 'pending';
-      if (_selectedStatus != 'all' && status != _selectedStatus) {
-        return false;
-      }
-      if (q.isEmpty) return true;
-      final buyer = (order['buyer_name'] as String? ?? '').toLowerCase();
-      final cake = (order['cake_name'] as String? ?? '').toLowerCase();
-      final desc = (order['custom_description'] as String? ?? '').toLowerCase();
-      final note = (order['decoration_note'] as String? ?? '').toLowerCase();
-      final idStr = '${order['id'] ?? ''}';
-      return buyer.contains(q) ||
-          cake.contains(q) ||
-          desc.contains(q) ||
-          note.contains(q) ||
-          idStr.contains(q);
+      return _selectedStatus == 'all' || status == _selectedStatus;
     }).toList();
   }
 
@@ -231,9 +210,14 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
                 ),
               ],
             ),
+            // Kotak pencarian sengaja non-fungsional: tampil sebagai input field
+            // tetapi tidak memfilter daftar. Penyaring hanya chip status.
+            // readOnly + canRequestFocus:false => tidak bisa diketik, tanpa keyboard.
+            // Source: https://api.flutter.dev/flutter/material/TextField/readOnly.html
+            // Source: https://api.flutter.dev/flutter/material/TextField/canRequestFocus.html
             child: TextField(
-              controller: _searchController,
-              onChanged: (val) => setState(() => _query = val),
+              readOnly: true,
+              canRequestFocus: false,
               cursorColor: const Color(0xFF8C4A27),
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 14,
@@ -254,24 +238,6 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
                   minWidth: 44,
                   minHeight: 48,
                 ),
-                suffixIcon: _query.isNotEmpty
-                    ? IconButton(
-                        tooltip: 'Hapus pencarian',
-                        constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
-                        ),
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: Color(0xFF6E5D4F),
-                          size: 20,
-                        ),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
-                      )
-                    : null,
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -313,7 +279,7 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
 
   Widget _buildListBody(List<Map<String, dynamic>> filtered) {
     if (_loading && _orders.isEmpty) {
-      return const DashboardSkeleton(itemCount: 4);
+      return const DashboardLoadingState();
     }
 
     if (_error != null && _orders.isEmpty) {
@@ -327,7 +293,7 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
     }
 
     if (filtered.isEmpty) {
-      final hasFilter = _selectedStatus != 'all' || _query.trim().isNotEmpty;
+      final hasFilter = _selectedStatus != 'all';
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
@@ -338,16 +304,12 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
                 : Icons.receipt_long_outlined,
             title: hasFilter ? 'Pesanan Tidak Ditemukan' : 'Belum Ada Pesanan',
             message: hasFilter
-                ? 'Coba ubah filter status atau kata kunci pencarian.'
+                ? 'Coba ubah filter status pesanan.'
                 : 'Pesanan siap saji dan custom pre-order dari pembeli akan tampil di sini.',
             actionLabel: hasFilter ? 'Reset Filter' : null,
             onAction: hasFilter
                 ? () {
-                    _searchController.clear();
-                    setState(() {
-                      _selectedStatus = 'all';
-                      _query = '';
-                    });
+                    setState(() => _selectedStatus = 'all');
                     if (widget.initialOrders == null) {
                       _loadOrders();
                     }
