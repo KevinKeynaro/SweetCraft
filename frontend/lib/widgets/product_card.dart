@@ -24,7 +24,7 @@ class ProductCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6DDD0)),
+        border: Border.all(color: const Color(0xFFCFC0AC)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A2B2118),
@@ -69,7 +69,7 @@ class ProductCard extends StatelessWidget {
                             height: 14 / 11,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 0.3,
-                            color: const Color(0xFF9C8370),
+                            color: const Color(0xFF7F6957),
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -115,7 +115,7 @@ class ProductCard extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: isOutOfStock
-                                ? const Color(0xFFE6DDD0)
+                                ? const Color(0xFFCFC0AC)
                                 : const Color(0xFF8C4A27),
                             width: 1,
                           ),
@@ -124,7 +124,7 @@ class ProductCard extends StatelessWidget {
                           Icons.arrow_forward_rounded,
                           size: 16,
                           color: isOutOfStock
-                              ? const Color(0xFFA79A8C)
+                              ? const Color(0xFF7D6E60)
                               : const Color(0xFF8C4A27),
                         ),
                       ),

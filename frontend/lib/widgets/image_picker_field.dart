@@ -231,7 +231,7 @@ class ImagePickerCard extends StatelessWidget {
               color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: const Color(0xFFE6DDD0),
+                color: const Color(0xFFCFC0AC),
                 width: 1.5,
               ),
             ),

@@ -138,7 +138,7 @@ class OrderFilterChipsRow extends StatelessWidget {
                 border: Border.all(
                   color: selectedStatus == item.key
                       ? const Color(0xFF5C341E)
-                      : const Color(0xFFE6DDD0),
+                      : const Color(0xFFCFC0AC),
                 ),
               ),
               child: Text(
@@ -172,7 +172,7 @@ class OrderDetailBlock extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFDFBF7),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE6DDD0)),
+        border: Border.all(color: const Color(0xFFCFC0AC)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,7 +266,7 @@ class OrderSummaryCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE6DDD0)),
+            border: Border.all(color: const Color(0xFFCFC0AC)),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x0A2B2118),

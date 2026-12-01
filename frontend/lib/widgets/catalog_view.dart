@@ -209,7 +209,7 @@ class _CatalogViewState extends State<CatalogView> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE6DDD0),
+                      color: const Color(0xFFCFC0AC),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -329,7 +329,7 @@ class _CatalogViewState extends State<CatalogView> {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
                           foregroundColor: const Color(0xFF6E5D4F),
-                          side: const BorderSide(color: Color(0xFFE6DDD0)),
+                          side: const BorderSide(color: Color(0xFFCFC0AC)),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -356,7 +356,7 @@ class _CatalogViewState extends State<CatalogView> {
                           backgroundColor: const Color(0xFF8C4A27),
                           foregroundColor: const Color(0xFFFFFFFF),
                           disabledBackgroundColor: const Color(0xFFEFE9E1),
-                          disabledForegroundColor: const Color(0xFFA79A8C),
+                          disabledForegroundColor: const Color(0xFF7D6E60),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -519,7 +519,7 @@ class _CatalogViewState extends State<CatalogView> {
         decoration: BoxDecoration(
           color: const Color(0xFFFFFFFF),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE6DDD0)),
+          border: Border.all(color: const Color(0xFFCFC0AC)),
         ),
         child: Column(
           children: [
@@ -562,7 +562,7 @@ class _CatalogViewState extends State<CatalogView> {
         decoration: BoxDecoration(
           color: const Color(0xFFFFFFFF),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE6DDD0)),
+          border: Border.all(color: const Color(0xFFCFC0AC)),
         ),
         child: Column(
           children: [
@@ -751,7 +751,7 @@ class _HeaderSection extends StatelessWidget {
                 hintText: 'Search',
                 hintStyle: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
-                  color: const Color(0xFFA79A8C),
+                  color: const Color(0xFF7D6E60),
                 ),
                 prefixIcon: const Icon(
                   Icons.search_rounded,

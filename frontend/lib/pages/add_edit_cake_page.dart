@@ -366,7 +366,7 @@ class _AddEditCakePageState extends State<AddEditCakePage> {
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFFFFF),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE6DDD0)),
+                      border: Border.all(color: const Color(0xFFCFC0AC)),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<int>(
