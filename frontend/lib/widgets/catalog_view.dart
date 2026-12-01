@@ -37,9 +37,7 @@ class _CatalogViewState extends State<CatalogView> {
 
   static const _fallbackCategories = [
     (name: 'Cake'),
-    (name: 'Cup Cake'),
     (name: 'Cookies'),
-    (name: 'Donuts'),
     (name: 'Bread'),
   ];
 
