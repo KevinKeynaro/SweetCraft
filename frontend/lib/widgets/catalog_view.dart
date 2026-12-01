@@ -823,7 +823,7 @@ class _SectionHeader extends StatelessWidget {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF8C4A27),
+                  color: const Color(0xFF7B4378),
                 ),
               ),
             ),
@@ -845,14 +845,14 @@ class _SpecialOfferBanner extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF9E582D), Color(0xFF7E3D18)],
+          colors: [Color(0xFF7B4378), Color(0xFF4E2A4C)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x2E9E582D),
+            color: Color(0x2E7B4378),
             blurRadius: 16,
             offset: Offset(0, 6),
           ),
@@ -875,7 +875,7 @@ class _SpecialOfferBanner extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0x2EFFFFFF),
+                    color: const Color(0x1AFFFFFF),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -930,7 +930,7 @@ class _SpecialOfferBanner extends StatelessWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF7E3D18),
+                          color: const Color(0xFF4E2A4C),
                         ),
                       ),
                     ),

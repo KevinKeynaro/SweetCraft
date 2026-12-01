@@ -116,7 +116,7 @@ class ProductCard extends StatelessWidget {
                           border: Border.all(
                             color: isOutOfStock
                                 ? const Color(0xFFCFC0AC)
-                                : const Color(0xFF8C4A27),
+                                : const Color(0xFF7B4378),
                             width: 1,
                           ),
                         ),
@@ -125,7 +125,7 @@ class ProductCard extends StatelessWidget {
                           size: 16,
                           color: isOutOfStock
                               ? const Color(0xFF7D6E60)
-                              : const Color(0xFF8C4A27),
+                              : const Color(0xFF7B4378),
                         ),
                       ),
                     ],
