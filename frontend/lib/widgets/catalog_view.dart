@@ -9,7 +9,7 @@ import 'product_card.dart';
 /// Halaman Home / Katalog SweetCraft untuk pembeli & tamu:
 /// 1. Header Container cokelat tua (meluas ke atas area status bar) dengan "Location" & Search Bar aktif.
 /// 2. Section "Special Offer" & promotion banner warm saddle dengan gambar tart.
-/// 3. Section "Categories" (5 kotak persegi empat bernuansa gelap yang bisa diketuk untuk filter kategori).
+/// 3. Section "Categories" (kotak persegi off-white berisi ikon tipe produk yang dapat diketuk untuk filter).
 /// 4. Section "Products" menampilkan grid kartu produk dari backend (`GET /api/cakes`) lengkap
 ///    dengan loading, empty/error state, filter pencarian, dan detail produk saat diketuk.
 class CatalogView extends StatefulWidget {
@@ -36,9 +36,10 @@ class _CatalogViewState extends State<CatalogView> {
   final _searchController = TextEditingController();
 
   static const _fallbackCategories = [
-    (name: 'Cake'),
-    (name: 'Cookies'),
     (name: 'Bread'),
+    (name: 'Cake'),
+    (name: 'Pastry'),
+    (name: 'Tart'),
   ];
 
   @override
@@ -963,8 +964,9 @@ class _SpecialOfferBanner extends StatelessWidget {
   }
 }
 
-/// Daftar 5 kategori persegi empat bernuansa gelap yang interaktif saat diketuk,
-/// tetap berukuran proporsional agar muat di dalam margin promotion banner.
+/// Daftar kategori persegi off-white berisi ikon tipe produk yang interaktif
+/// saat diketuk, tetap berukuran proporsional agar muat di dalam margin
+/// promotion banner.
 class _CategoriesHorizontalList extends StatelessWidget {
   const _CategoriesHorizontalList({
     required this.categories,
@@ -978,18 +980,16 @@ class _CategoriesHorizontalList extends StatelessWidget {
   final String? selectedCategory;
   final ValueChanged<String> onSelectCategory;
 
-  static const _categoryStyles = [
-    // 1. Cake: deep berry / dark strawberry
-    (bg: Color(0xFF7A2E2E), border: Color(0xFF5E2020)),
-    // 2. Cup Cake: burnt terracotta
-    (bg: Color(0xFF9A4A2E), border: Color(0xFF7A3822)),
-    // 3. Cookies: dark caramel / toasted biscuit
-    (bg: Color(0xFF8A5A1E), border: Color(0xFF6B4516)),
-    // 4. Donuts: deep cocoa / dark latte
-    (bg: Color(0xFF5A3A2A), border: Color(0xFF432A1E)),
-    // 5. Breads: dark olive / rustic sage
-    (bg: Color(0xFF4F5D3A), border: Color(0xFF3C472C)),
-  ];
+  /// Pasangan nama kategori tampilan -> berkas ikon di `assets/images/`.
+  static const _iconAssets = <String, String>{
+    'Bread': 'assets/images/bread-icon.png',
+    'Cake': 'assets/images/cake-icon.png',
+    'Pastry': 'assets/images/pastry-icon.png',
+    'Tart': 'assets/images/tart-icon.png',
+  };
+
+  /// Ikon cadangan bila nama kategori tidak dikenal.
+  static const _defaultIconAsset = 'assets/images/cake-icon.png';
 
   @override
   Widget build(BuildContext context) {
@@ -1003,9 +1003,9 @@ class _CategoriesHorizontalList extends StatelessWidget {
           final slotWidth =
               (constraints.maxWidth - gap * (categories.length - 1)) /
               categories.length;
-          // Lebih besar dari 48dp, tetap muat 5 kategori di layar 320dp.
+          // Cukup besar agar ikon terbaca, tetap muat 4 kategori di layar 360dp.
           // Sumber: https://api.flutter.dev/flutter/widgets/LayoutBuilder-class.html
-          final squareSize = slotWidth.clamp(48.0, 64.0).toDouble();
+          final squareSize = slotWidth.clamp(56.0, 76.0).toDouble();
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1016,10 +1016,8 @@ class _CategoriesHorizontalList extends StatelessWidget {
                     name: categories[i].name,
                     selected: selectedCategory == categories[i].name,
                     size: squareSize,
-                    backgroundColor:
-                        _categoryStyles[i % _categoryStyles.length].bg,
-                    borderColor:
-                        _categoryStyles[i % _categoryStyles.length].border,
+                    iconAsset:
+                        _iconAssets[categories[i].name] ?? _defaultIconAsset,
                     onTap: () => onSelectCategory(categories[i].name),
                   ),
                 ),
@@ -1037,16 +1035,14 @@ class _CategoryItem extends StatelessWidget {
     required this.name,
     required this.selected,
     required this.size,
-    required this.backgroundColor,
-    required this.borderColor,
+    required this.iconAsset,
     required this.onTap,
   });
 
   final String name;
   final bool selected;
   final double size;
-  final Color backgroundColor;
-  final Color borderColor;
+  final String iconAsset;
   final VoidCallback onTap;
 
   @override
@@ -1064,20 +1060,35 @@ class _CategoryItem extends StatelessWidget {
               key: ValueKey('category-square-$name'),
               width: size,
               height: size,
+              clipBehavior: Clip.hardEdge,
               decoration: BoxDecoration(
-                color: backgroundColor,
+                // Off-white hangat, tanpa outline abu-abu maupun coklat.
+                color: selected
+                    ? const Color(0xFFFFFFFF)
+                    : const Color(0xFFF6F1E8),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: selected ? const Color(0xFFF6E7D4) : borderColor,
-                  width: selected ? 2.4 : 1.2,
-                ),
-                boxShadow: const [
+                // Bayangan netral sebagai penanda kartu, bukan outline.
+                boxShadow: [
                   BoxShadow(
-                    color: Color(0x1A000000),
-                    blurRadius: 6,
-                    offset: Offset(0, 3),
+                    color: const Color(0x12000000),
+                    blurRadius: selected ? 16 : 10,
+                    offset: Offset(0, selected ? 6 : 4),
                   ),
                 ],
+              ),
+              // Ikon mengisi 78% kotak; sisa ruang jadi margin di dalam kotak.
+              alignment: Alignment.center,
+              child: Image.asset(
+                iconAsset,
+                width: size * 0.78,
+                height: size * 0.78,
+                // Sumber: https://api.flutter.dev/flutter/painting/BoxFit.html
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => Icon(
+                  Icons.cake_outlined,
+                  size: size * 0.5,
+                  color: const Color(0xFF8C4A27),
+                ),
               ),
             ),
             const SizedBox(height: 7),

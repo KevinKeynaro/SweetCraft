@@ -24,7 +24,13 @@ class ProductCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFCFC0AC)),
+        // Outline nonaktif sementara agar bisa dinilai tanpa outline.
+        // Hapus komentar pada `border:` di bawah untuk menampilkan outline
+        // setebal 2.5px (aslinya 1px, jadi +1.5px).
+        // border: Border.all(
+        //   color: const Color(0xFFCFC0AC),
+        //   width: 2.5,
+        // ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A2B2118),
