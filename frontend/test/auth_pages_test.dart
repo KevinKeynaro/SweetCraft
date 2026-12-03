@@ -4,6 +4,8 @@ import 'package:frontend/main.dart';
 import 'package:frontend/pages/home_page.dart';
 import 'package:frontend/pages/login_page.dart';
 import 'package:frontend/pages/register_page.dart';
+import 'package:frontend/widgets/app_bottom_nav.dart';
+import 'package:frontend/widgets/catalog_view.dart';
 
 Widget _wrap(Widget screen, {double textScale = 1}) {
   return MaterialApp(
@@ -76,23 +78,123 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tanpa sesi menampilkan katalog publik', (tester) async {
+  testWidgets('tanpa sesi menampilkan katalog publik sesuai referensi', (
+    tester,
+  ) async {
     await tester.pumpWidget(const SweetCraftApp());
     await tester.pump(const Duration(seconds: 16));
 
-    expect(find.text('SweetCraft'), findsOneWidget);
+    expect(find.text('Location'), findsOneWidget);
     expect(find.text('Masuk'), findsOneWidget);
+    expect(find.text('Search'), findsWidgets);
+    expect(find.text('Special Offer'), findsOneWidget);
+    expect(find.text('Get Special Offer'), findsOneWidget);
+    expect(find.text('Categories'), findsOneWidget);
+    expect(find.text('Products'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+
+    // Verifikasi tinggi bottom nav tepat 64dp dan CatalogView memiliki ruang penuh
+    final bottomNav = find.byType(AppBottomNav);
+    expect(bottomNav, findsOneWidget);
+    expect(tester.getSize(bottomNav).height, equals(64));
+    final catalogView = find.byType(CatalogView);
+    expect(catalogView, findsOneWidget);
+    expect(tester.getSize(catalogView).height, greaterThan(400));
   });
 
-  testWidgets('dengan sesi pembeli menampilkan tab pembeli', (tester) async {
+  testWidgets('dengan sesi pembeli menampilkan tab pembeli 5 menu statis', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       SweetCraftApp(session: (name: 'Siti', role: 'pembeli')),
     );
     await tester.pump(const Duration(seconds: 16));
 
-    expect(find.text('Katalog'), findsWidgets);
-    expect(find.text('Pesanan'), findsOneWidget);
-    expect(find.text('Profil'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Search'), findsWidgets);
+    expect(find.text('Pre-Order'), findsOneWidget);
+    expect(find.text('Cart'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+
+    await tester.tap(find.text('Pre-Order'));
+    await tester.pump();
+    expect(find.text('Pre-Order Custom Cake'), findsOneWidget);
+    expect(find.text('Ajukan Pre-Order Custom'), findsOneWidget);
+  });
+
+  testWidgets('indikator navigasi aktif lebih besar, gelap, dan teks tebal', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const SweetCraftApp());
+    await tester.pump(const Duration(seconds: 16));
+
+    final square = find.byKey(const ValueKey('bottom-nav-active-square'));
+    expect(square, findsOneWidget);
+    expect(tester.getSize(square), const Size(62, 62));
+
+    final container = tester.widget<Container>(square);
+    final decoration = container.decoration as BoxDecoration;
+    expect(decoration.color, const Color(0xFF3A2114));
+    expect(decoration.borderRadius, BorderRadius.circular(18));
+
+    final label = tester.widget<Text>(find.text('Home'));
+    expect(label.style?.fontWeight, FontWeight.w800);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('kotak kategori off-white berikon tipe produk dan tanpa outline', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const SweetCraftApp());
+    await tester.pump(const Duration(seconds: 16));
+
+    final squares = find.byWidgetPredicate((widget) {
+      if (widget is! Container) return false;
+      final key = widget.key;
+      return key is ValueKey<String> &&
+          key.value.startsWith('category-square-');
+    });
+    expect(squares, findsWidgets);
+
+    const expectedIcons = {
+      'Bread': 'assets/images/bread-icon.png',
+      'Cake': 'assets/images/cake-icon.png',
+      'Pastry': 'assets/images/pastry-icon.png',
+      'Tart': 'assets/images/tart-icon.png',
+    };
+
+    // Setiap kotak: off-white, tanpa outline, persegi, dan berikon sesuai tipe.
+    for (var i = 0; i < squares.evaluate().length; i++) {
+      final square = squares.at(i);
+      final size = tester.getSize(square);
+      expect(size.width, greaterThanOrEqualTo(56));
+      expect(size.width, lessThanOrEqualTo(76));
+      expect(size.width, equals(size.height));
+
+      final container = tester.widget<Container>(square);
+      final decoration = container.decoration as BoxDecoration;
+      expect(decoration.color, const Color(0xFFF6F1E8));
+      expect(decoration.border, isNull);
+      expect(decoration.borderRadius, BorderRadius.circular(16));
+
+      final name = (container.key! as ValueKey<String>).value.substring(
+        'category-square-'.length,
+      );
+      if (expectedIcons.containsKey(name)) {
+        final image = tester.widget<Image>(
+          find.descendant(of: square, matching: find.byType(Image)),
+        );
+        expect((image.image as AssetImage).assetName, expectedIcons[name]);
+
+        final label = tester.widget<Text>(
+          find.byKey(ValueKey('category-label-$name')),
+        );
+        expect(label.style?.fontSize, 12.5);
+        expect(label.style?.fontWeight, FontWeight.w800);
+      }
+    }
+
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('login menampilkan error saat field kosong', (tester) async {
@@ -151,16 +253,31 @@ void main() {
   });
 
   testWidgets('home penjual menampilkan tab khusus penjual', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     await tester.pumpWidget(
       _wrap(const HomePage(name: 'Penjual SweetCraft', role: 'penjual')),
     );
+    await tester.pump(const Duration(seconds: 16));
     await tester.pump();
 
+    expect(find.byType(AppBottomNav), findsOneWidget);
+    expect(find.byKey(const ValueKey('bottom-nav-active-square')), findsOneWidget);
+    expect(find.text('Beranda'), findsOneWidget);
+    expect(find.text('Produk'), findsOneWidget);
+    expect(find.text('Tambah'), findsOneWidget);
     expect(find.text('Pesanan'), findsOneWidget);
     expect(find.text('Profil'), findsOneWidget);
-    expect(
-      find.text('Menu penjual akan tersedia di milestone berikutnya.'),
-      findsOneWidget,
-    );
+    expect(find.text('Dashboard Toko'), findsOneWidget);
+    expect(find.text('Tidak Dapat Memuat Data'), findsOneWidget);
+    expect(find.text('Coba Lagi'), findsOneWidget);
+
+    await tester.tap(find.text('Profil'));
+    await tester.pump();
+    expect(find.text('Halo, Penjual SweetCraft'), findsOneWidget);
+    expect(find.text('Masuk sebagai Penjual.'), findsOneWidget);
+    expect(find.text('Keluar'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

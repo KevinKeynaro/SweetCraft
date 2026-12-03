@@ -43,7 +43,7 @@ class AppButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
           foregroundColor: const Color(0xFF8C4A27),
-          disabledForegroundColor: const Color(0xFFA79A8C),
+          disabledForegroundColor: const Color(0xFF7D6E60),
           minimumSize: minimumSize,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           side: const BorderSide(color: Color(0xFF8C4A27)),
@@ -60,7 +60,7 @@ class AppButton extends StatelessWidget {
         backgroundColor: const Color(0xFF8C4A27),
         foregroundColor: const Color(0xFFFFFFFF),
         disabledBackgroundColor: const Color(0xFFEFE9E1),
-        disabledForegroundColor: const Color(0xFFA79A8C),
+        disabledForegroundColor: const Color(0xFF7D6E60),
         minimumSize: minimumSize,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         shape: shape,
