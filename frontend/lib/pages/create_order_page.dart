@@ -328,7 +328,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                     decoration: BoxDecoration(
                       color: const Color(0xFFF5EFE6),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFE6DDD0)),
+                      border: Border.all(color: const Color(0xFFCFC0AC)),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,7 +428,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFFFFF),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE6DDD0)),
+                      border: Border.all(color: const Color(0xFFCFC0AC)),
                     ),
                     child: Row(
                       children: [
@@ -447,7 +447,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
                               fontSize: 14,
                               color: _pickupDateTime != null
                                   ? const Color(0xFF2B2118)
-                                  : const Color(0xFFA79A8C),
+                                  : const Color(0xFF7D6E60),
                             ),
                           ),
                         ),
@@ -557,7 +557,7 @@ class _CreateOrderPageState extends State<CreateOrderPage> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE6DDD0)),
+        border: Border.all(color: const Color(0xFFCFC0AC)),
       ),
       child: Row(
         children: [
@@ -645,7 +645,7 @@ class _CakeSummaryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6DDD0)),
+        border: Border.all(color: const Color(0xFFCFC0AC)),
       ),
       child: Row(
         children: [
@@ -655,7 +655,7 @@ class _CakeSummaryCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFFFAF7F2),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE6DDD0)),
+              border: Border.all(color: const Color(0xFFCFC0AC)),
             ),
             clipBehavior: Clip.antiAlias,
             child: imageUrl != null && imageUrl.isNotEmpty
@@ -743,7 +743,7 @@ class _QtyStepButton extends StatelessWidget {
               size: 20,
               color: enabled
                   ? const Color(0xFFFFFFFF)
-                  : const Color(0xFFA79A8C),
+                  : const Color(0xFF7D6E60),
             ),
           ),
         ),

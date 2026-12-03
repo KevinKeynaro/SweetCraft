@@ -227,7 +227,7 @@ class _SellerOrdersViewState extends State<SellerOrdersView> {
                 hintText: 'Cari pembeli, kue, atau catatan...',
                 hintStyle: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
-                  color: const Color(0xFFA79A8C),
+                  color: const Color(0xFF7D6E60),
                 ),
                 prefixIcon: const Icon(
                   Icons.search_rounded,
@@ -524,7 +524,7 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE6DDD0),
+                    color: const Color(0xFFCFC0AC),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -637,13 +637,13 @@ class _SellerOrderCurationSheetState extends State<_SellerOrderCurationSheet> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: const BorderSide(
-                        color: Color(0xFFE6DDD0),
+                        color: Color(0xFFCFC0AC),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: const BorderSide(
-                        color: Color(0xFFE6DDD0),
+                        color: Color(0xFFCFC0AC),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(

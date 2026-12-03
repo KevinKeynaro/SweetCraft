@@ -177,7 +177,7 @@ class SummaryCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE6DDD0)),
+            border: Border.all(color: const Color(0xFFCFC0AC)),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x0A2B2118),
@@ -272,7 +272,7 @@ class BakeryThumbnail extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFAF7F2),
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: const Color(0xFFE6DDD0)),
+        border: Border.all(color: const Color(0xFFCFC0AC)),
       ),
       clipBehavior: Clip.antiAlias,
       child: content,
@@ -314,7 +314,7 @@ class SellerProductCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6DDD0)),
+        border: Border.all(color: const Color(0xFFCFC0AC)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A2B2118),
@@ -349,7 +349,7 @@ class SellerProductCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: const Color(0xFFFAF7F2),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFE6DDD0)),
+                            border: Border.all(color: const Color(0xFFCFC0AC)),
                           ),
                           child: Text(
                             category,
@@ -423,7 +423,7 @@ class SellerProductCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: const Color(0xFFFAF7F2),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE6DDD0)),
+                          border: Border.all(color: const Color(0xFFCFC0AC)),
                         ),
                         alignment: Alignment.center,
                         child: isUpdatingStock
@@ -468,7 +468,7 @@ class SellerProductCard extends StatelessWidget {
                     tooltip: 'Edit produk',
                     color: const Color(0xFF8C4A27),
                     backgroundColor: const Color(0xFFFAF7F2),
-                    borderColor: const Color(0xFFE6DDD0),
+                    borderColor: const Color(0xFFCFC0AC),
                     onPressed: onEdit,
                   ),
                   const SizedBox(width: 6),
@@ -559,7 +559,7 @@ class _StockStepButton extends StatelessWidget {
               size: 20,
               color: enabled
                   ? const Color(0xFFFFFFFF)
-                  : const Color(0xFFA79A8C),
+                  : const Color(0xFF7D6E60),
             ),
           ),
         ),
@@ -624,7 +624,7 @@ Future<int?> showManualStockDialog(
                     fillColor: const Color(0xFFFAF7F2),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE6DDD0)),
+                      borderSide: const BorderSide(color: Color(0xFFCFC0AC)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),

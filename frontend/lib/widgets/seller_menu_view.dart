@@ -170,7 +170,7 @@ class _SellerMenuViewState extends State<SellerMenuView> {
                 hintText: 'Cari nama kue atau pastry...',
                 hintStyle: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
-                  color: const Color(0xFFA79A8C),
+                  color: const Color(0xFF7D6E60),
                 ),
                 prefixIcon: const Icon(
                   Icons.search_rounded,
@@ -367,7 +367,7 @@ class _FilterChipButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? activeBg : const Color(0xFFE6DDD0),
+              color: selected ? activeBg : const Color(0xFFCFC0AC),
             ),
           ),
           child: Text(

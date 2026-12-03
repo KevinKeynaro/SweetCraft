@@ -142,7 +142,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('kotak kategori lebih besar, gelap, dan label tebal', (
+  testWidgets('kotak kategori off-white berikon tipe produk dan tanpa outline', (
     tester,
   ) async {
     await tester.pumpWidget(const SweetCraftApp());
@@ -156,30 +156,44 @@ void main() {
     });
     expect(squares, findsWidgets);
 
-    final square = squares.first;
-    final size = tester.getSize(square);
-    expect(size.width, greaterThan(48));
-    expect(size.width, lessThanOrEqualTo(64));
-    expect(size.width, equals(size.height));
+    const expectedIcons = {
+      'Bread': 'assets/images/bread-icon.png',
+      'Cake': 'assets/images/cake-icon.png',
+      'Pastry': 'assets/images/pastry-icon.png',
+      'Tart': 'assets/images/tart-icon.png',
+    };
 
-    final container = tester.widget<Container>(square);
-    final decoration = container.decoration as BoxDecoration;
-    expect(const [
-      Color(0xFF7A2E2E),
-      Color(0xFF9A4A2E),
-      Color(0xFF8A5A1E),
-      Color(0xFF5A3A2A),
-      Color(0xFF4F5D3A),
-    ], contains(decoration.color));
-    expect(decoration.borderRadius, BorderRadius.circular(16));
+    // Setiap kotak: off-white, tanpa outline, persegi, dan berikon sesuai tipe.
+    for (var i = 0; i < squares.evaluate().length; i++) {
+      final square = squares.at(i);
+      final size = tester.getSize(square);
+      expect(size.width, greaterThanOrEqualTo(56));
+      expect(size.width, lessThanOrEqualTo(76));
+      expect(size.width, equals(size.height));
 
-    final key = container.key! as ValueKey<String>;
-    final name = key.value.substring('category-square-'.length);
-    final label = tester.widget<Text>(
-      find.byKey(ValueKey('category-label-$name')),
-    );
-    expect(label.style?.fontSize, 12.5);
-    expect(label.style?.fontWeight, FontWeight.w800);
+      final container = tester.widget<Container>(square);
+      final decoration = container.decoration as BoxDecoration;
+      expect(decoration.color, const Color(0xFFF6F1E8));
+      expect(decoration.border, isNull);
+      expect(decoration.borderRadius, BorderRadius.circular(16));
+
+      final name = (container.key! as ValueKey<String>).value.substring(
+        'category-square-'.length,
+      );
+      if (expectedIcons.containsKey(name)) {
+        final image = tester.widget<Image>(
+          find.descendant(of: square, matching: find.byType(Image)),
+        );
+        expect((image.image as AssetImage).assetName, expectedIcons[name]);
+
+        final label = tester.widget<Text>(
+          find.byKey(ValueKey('category-label-$name')),
+        );
+        expect(label.style?.fontSize, 12.5);
+        expect(label.style?.fontWeight, FontWeight.w800);
+      }
+    }
+
     expect(tester.takeException(), isNull);
   });
 

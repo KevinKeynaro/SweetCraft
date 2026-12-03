@@ -469,7 +469,7 @@ class _BuyerOrderSheetState extends State<_BuyerOrderSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE6DDD0),
+                  color: const Color(0xFFCFC0AC),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
