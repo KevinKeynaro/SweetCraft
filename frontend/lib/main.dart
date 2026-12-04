@@ -6,6 +6,7 @@ import 'services/api.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ApiService.loadEnv();
   final session = await _restoreSession();
   runApp(SweetCraftApp(session: session));
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:mime/mime.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,13 +31,76 @@ class ApiException implements Exception {
 class ApiService {
   static const String _tokenKey = 'token';
   static const Duration _timeout = Duration(seconds: 15);
+  static String? _envBaseUrl;
 
-  /// Android fisik pada Wi-Fi lokal memakai IP host komputer (saat ini: 10.2.10.7).
-  /// Override runtime dengan:
-  /// flutter run --dart-define=API_BASE_URL=http://10.2.10.7:5000/api
+  /// Memuat `API_BASE_URL` dari asset `.env` saat startup (`main()`).
+  /// Sumber: https://api.flutter.dev/flutter/services/rootBundle.html
+  static Future<void> loadEnv({AssetBundle? bundle}) async {
+    try {
+      final raw = await (bundle ?? rootBundle).loadString('.env');
+      final parsed = parseEnvApiBaseUrl(raw);
+      if (parsed != null) {
+        _envBaseUrl = parsed;
+      }
+    } catch (_) {
+      // Tetap gunakan --dart-define atau fallback lokal jika .env tidak tersedia.
+    }
+  }
+
+  /// Mengekstrak dan menormalisasi `API_BASE_URL` dari isi file `.env`.
+  @visibleForTesting
+  static String? parseEnvApiBaseUrl(String content) {
+    for (final line in content.split(RegExp(r'\r?\n'))) {
+      final trimmed = line.trim();
+      if (trimmed.isEmpty || trimmed.startsWith('#')) continue;
+      final eqIndex = trimmed.indexOf('=');
+      if (eqIndex <= 0) continue;
+
+      final key = trimmed.substring(0, eqIndex).trim();
+      if (key != 'API_BASE_URL') continue;
+
+      var value = trimmed.substring(eqIndex + 1).trim();
+      if (value.length >= 2 &&
+          ((value.startsWith('"') && value.endsWith('"')) ||
+              (value.startsWith("'") && value.endsWith("'")))) {
+        value = value.substring(1, value.length - 1).trim();
+      }
+      final normalized = normalizeBaseUrl(value);
+      return normalized.isEmpty ? null : normalized;
+    }
+    return null;
+  }
+
+  /// Menghapus trailing slash dan memastikan path berakhir dengan `/api`
+  /// agar sesuai dengan mount route Express (`/api/auth`, `/api/cakes`, dll.).
+  @visibleForTesting
+  static String normalizeBaseUrl(String raw) {
+    var url = raw.trim();
+    while (url.endsWith('/')) {
+      url = url.substring(0, url.length - 1);
+    }
+    if (url.isEmpty) return '';
+    return url.endsWith('/api') ? url : '$url/api';
+  }
+
+  @visibleForTesting
+  static void resetEnvForTest() {
+    _envBaseUrl = null;
+  }
+
+  /// Urutan prioritas:
+  /// 1. `--dart-define=API_BASE_URL=...`
+  /// 2. `API_BASE_URL` di `frontend/.env`
+  /// 3. Fallback lokal (`10.2.10.7:5000/api` di Android, `localhost:5000/api` lainnya)
   static String get baseUrl {
     const configured = String.fromEnvironment('API_BASE_URL');
-    if (configured.isNotEmpty) return configured;
+    if (configured.isNotEmpty) {
+      final normalized = normalizeBaseUrl(configured);
+      if (normalized.isNotEmpty) return normalized;
+    }
+    if (_envBaseUrl != null && _envBaseUrl!.isNotEmpty) {
+      return _envBaseUrl!;
+    }
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.2.10.7:5000/api';
     }
